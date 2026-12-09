@@ -1,0 +1,57 @@
+MPG Predictor
+========================================================
+author: Giuseppe Cuomo
+date: `r format(Sys.Date(), "%d %B %Y")`
+autosize: true
+
+Developing Data Products - Course Project
+
+The idea
+========================================================
+
+How many miles per gallon will a car do?
+
+- Shiny app that **predicts fuel economy (mpg)** from three simple inputs
+- Inputs: **weight**, **horsepower** and **transmission** (automatic / manual)
+- Output: predicted mpg with a 95% prediction interval, litres per 100 km and a plot
+- Built on the R dataset `mtcars` (Motor Trend, 1974): `r nrow(mtcars)` cars, `r ncol(mtcars)` variables
+
+The model
+========================================================
+
+A multiple linear regression fitted on the data:
+
+```{r}
+mtc <- mtcars
+mtc$am <- factor(mtc$am, labels = c("Automatic", "Manual"))
+fit <- lm(mpg ~ wt + hp + am, data = mtc)
+round(summary(fit)$coefficients, 3)
+```
+
+R-squared: `r round(summary(fit)$r.squared, 3)`
+
+Example prediction
+========================================================
+
+A 3,000 lbs car with 120 hp and a manual gearbox:
+
+```{r}
+newcar <- data.frame(wt = 3, hp = 120,
+                     am = factor("Manual", levels = c("Automatic", "Manual")))
+round(predict(fit, newcar, interval = "prediction"), 1)
+```
+
+The same computation runs on the server of the app every time a slider moves.
+
+Try it and get the code
+========================================================
+
+```{r, echo=FALSE, fig.height=5}
+plot(mtc$wt, mtc$mpg, pch = 19, xlab = "Weight (1000 lbs)", ylab = "mpg",
+     col = c("steelblue", "darkorange")[as.integer(mtc$am)],
+     main = "mtcars: heavier cars do fewer miles per gallon")
+abline(lm(mpg ~ wt, data = mtc), lwd = 2)
+```
+
+- Code (ui.R, server.R): github.com/CuomoGiuseppe/shiny-mpg-predictor
+- The *Documentation* tab of the app explains how to use it
