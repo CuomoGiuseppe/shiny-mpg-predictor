@@ -1,7 +1,7 @@
 # server.R - MPG Predictor (Developing Data Products course project)
 library(shiny)
 
-shinyServer(function(input, output) {
+shinyServer(function(input, output, session) {
 
   # --- Data and model (fitted once when the app starts) ---------------------
   mtc <- mtcars
